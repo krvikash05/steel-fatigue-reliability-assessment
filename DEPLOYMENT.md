@@ -93,14 +93,14 @@ cd "$HOME"
 Run the following commands on either platform:
 
 ```bash
-git clone https://github.com/Zain1024/steel-fatigue-strength-prediction.git steel-fatigue-reliability-assessment
+gh repo clone krvikash05/steel-fatigue-reliability-assessment
 cd steel-fatigue-reliability-assessment
 git lfs pull
 git lfs ls-files
 git lfs fsck
 ```
 
-The public repository does not normally require signing in to clone. If the folder already exists, do not clone over it; open that folder instead, or choose a different destination for a fresh copy.
+This revised repository is private. Sign in with `gh auth login` using a GitHub account with access, then clone it with GitHub CLI (`gh`). If the folder already exists, do not clone over it; open that folder instead, or choose a different destination for a fresh copy.
 
 The LFS listing should contain:
 
@@ -111,7 +111,7 @@ A successful integrity check displays `Git LFS fsck OK`. The two files total app
 
 Avoid downloading only the ZIP from GitHub for a full research archive, because Git LFS objects may not be included in the ZIP.
 
-The upstream clone alone contains the original interface. Apply the authorized revision or use the complete revised repository before launching `app_revised.py`. The root `requirements.txt` should sit beside both entrypoints. If you only have the original snapshot, its entrypoint remains `app.py`.
+The revised private repository uses `project-revision` as its release and default branch; the preserved `main` branch records the upstream snapshot. Launch `app_revised.py` from `project-revision`. The root `requirements.txt` should sit beside both entrypoints. If you only have the original snapshot, its entrypoint remains `app.py`.
 
 ### Check that you are in the right folder
 
@@ -318,6 +318,19 @@ To start the interactive interpreter:
 At the Python prompt enter `exit()` to leave. Further API methods are described in [deployment/README.md](deployment/README.md).
 
 ## 8. Optional container deployment
+
+The root `Dockerfile` prepares the revised entrypoint using exactly Python 3.12.10 and the existing package pins. It runs `pip check` and the original smoke test during image construction, uses a non-root runtime user, supports the host's `PORT` environment variable (default 8501), and checks `/_stcore/health`. The allowlisted `.dockerignore` omits Git history, local environments, credentials and unrelated research files from the image build context; the full research archive remains in GitHub and Git LFS.
+
+From a complete clone on `project-revision`, build and test:
+
+```bash
+docker build -t steel-fatigue-revised .
+docker run --rm -p 127.0.0.1:8501:8501 steel-fatigue-revised
+```
+
+Open http://127.0.0.1:8501 and check the three reference predictions below. On a container host, select this private repository, branch `project-revision`, root `Dockerfile`, and health path `/_stcore/health`. Grant that host access to the private repository. The host must support the exact image and pinned dependencies. Container build/run and hosted deployment are still unverified: Docker's daemon was unavailable during preparation. Local verification is recorded in [deployment/release-readiness.md](deployment/release-readiness.md).
+
+### Alternative interactive container
 
 If you cannot install the exact Python patch locally, a container can provide a controlled runtime. These commands are an optional **candidate deployment path**, not a claim of verified Docker execution for this release. The native Linux environment was tested separately.
 

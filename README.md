@@ -29,7 +29,7 @@ The project is a comparative materials-informatics study. It does not claim prio
 
 ## Quick start
 
-Use a complete clone of the authorized revised repository, including the original model/runtime artifacts and the new `app_revised.py`. The [upstream repository](https://github.com/Zain1024/steel-fatigue-strength-prediction) supplies the original research snapshot, not the new interface by itself. For the original snapshot, use `app.py`; for the revised working copy, launch `app_revised.py` as shown below.
+Use the private [revised repository](https://github.com/krvikash05/steel-fatigue-reliability-assessment), default branch `project-revision`, including the original model/runtime artifacts and the new `app_revised.py`. Clone with `gh repo clone krvikash05/steel-fatigue-reliability-assessment` after signing in to GitHub CLI. The [upstream repository](https://github.com/Zain1024/steel-fatigue-strength-prediction) supplies the original research snapshot, not the new interface by itself. For the original snapshot, use `app.py`; for the revised working copy, launch `app_revised.py` as shown below.
 
 **New to Python or Git?** Follow the [complete beginner deployment guide](DEPLOYMENT.md), including installation, verification, launching and troubleshooting.
 
