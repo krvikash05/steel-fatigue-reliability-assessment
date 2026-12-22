@@ -1,0 +1,78 @@
+{
+  "verification_date": "2026-12-22",
+  "built_source_commit": "8beb2b4f321c99d4679354b004fa1a2cf19a3447",
+  "image_tag": "steel-fatigue-revised:verified",
+  "image_id": "sha256:db2172827aaa590659c0c3614efb16e50384265ab4d64002beb929d746e7e7c2",
+  "base_image": "python:3.12.10-slim",
+  "base_image_digest": "sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db",
+  "platform": "linux/amd64",
+  "image_size_bytes": 1095866010,
+  "build_pip_check": "PASS",
+  "frozen_smoke_test_build": "PASS",
+  "frozen_smoke_test_runtime_user": "PASS",
+  "additional_model_fits": 0,
+  "additional_official_holdout_predictions": 0,
+  "container_runtime_user": "10001:10001",
+  "runtime_memory_limit_bytes": 536870912,
+  "runtime_memory_swap_limit_bytes": 536870912,
+  "ui_app_test": {
+    "status": "PASS",
+    "python": "3.12.10",
+    "architecture": "x86_64",
+    "uid": 10001,
+    "reference_cases": [
+      {
+        "regime": "TH + T",
+        "prediction_mpa": 519.7501999860871,
+        "status": "predicted",
+        "explanation_generated": true,
+        "downloads": [
+          "Download feature contributions",
+          "Download complete prediction result (JSON)"
+        ]
+      },
+      {
+        "regime": "C + D + T",
+        "prediction_mpa": 1022.0668019111552,
+        "status": "predicted_with_warnings",
+        "explanation_generated": true,
+        "downloads": [
+          "Download feature contributions",
+          "Download complete prediction result (JSON)"
+        ]
+      },
+      {
+        "regime": "None of four",
+        "prediction_mpa": 244.80125700483018,
+        "status": "predicted_with_warnings",
+        "explanation_generated": true,
+        "downloads": [
+          "Download feature contributions",
+          "Download complete prediction result (JSON)"
+        ]
+      }
+    ],
+    "invalid_numeric_rejected": true,
+    "empty_inputs_rejected": true,
+    "out_of_range_warning_and_explanation_withheld": true,
+    "process_peak_rss_kib": 326728,
+    "container_memory_peak_bytes": 278343680
+  },
+  "live_browser": {
+    "browser": "Google Chrome",
+    "prediction_mpa": 519.75,
+    "domain": "Within reference",
+    "explanation_reconstruction_mpa": 519.75,
+    "performance_tab": "PASS",
+    "input_guide_tab": "PASS"
+  },
+  "server_port_override": 10000,
+  "http_health_path": "/_stcore/health",
+  "health_status": "healthy",
+  "live_server_memory_peak_bytes": 290918400,
+  "limitations": [
+    "AMD64 image executed under emulation on ARM Docker Desktop.",
+    "One-session checks; no concurrency or free-tier CPU throughput benchmark.",
+    "No cloud service deployed."
+  ]
+}

@@ -67,7 +67,7 @@ python3.12 -m venv .venv_app
 ./.venv_app/bin/python -m streamlit run app_revised.py --server.address 127.0.0.1
 ```
 
-The original app was verified on native Linux x86-64 and Windows. macOS and the revised interface still need runtime verification. See the [full guide](DEPLOYMENT.md) for prerequisites and details.
+The original app was verified on native Linux x86-64 and Windows. The revised interface and frozen smoke test have also passed locally on macOS and inside the Linux AMD64 Docker image using Python 3.12.10. See the [verification record](deployment/release-readiness.md) and [full guide](DEPLOYMENT.md).
 
 </details>
 

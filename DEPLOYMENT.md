@@ -28,7 +28,7 @@ This guide is written for a first-time user. You will download the project, crea
 | Storage | Several GB of free storage recommended for the repository, Python environment and download caches. |
 | Internet | Needed for downloads and installation; local inference subsequently runs on your computer. |
 
-The original application and smoke test passed on Windows with Python 3.12.10 and Streamlit 1.68.0. During preparation of this guide, a fresh Linux x86-64 environment using the same Python patch and requirements also passed dependency compatibility checks, the independent smoke test, and automated Streamlit startup and reference-prediction checks (519.75 MPa). macOS, Docker and Community Cloud deployment have not been independently verified. The revised entrypoint `app_revised.py` is a presentation-only derivative; the recorded checks apply to the original snapshot, and a fresh runtime smoke test and revised UI verification are required before release.
+The original application and smoke test passed on Windows with Python 3.12.10 and Streamlit 1.68.0. During preparation of this guide, a fresh Linux x86-64 environment using the same Python patch and requirements also passed dependency compatibility checks, the independent smoke test, and automated Streamlit startup and reference-prediction checks (519.75 MPa). The revised entrypoint `app_revised.py` subsequently passed local macOS checks and Linux AMD64 Docker checks on 2026-12-22, including the original frozen smoke test, all three UI reference predictions, input rejection, applicability warnings and live Chrome verification. The container uses Python 3.12.10 and was tested under a 512 MiB memory limit. Hosted deployment remains unverified. See the [verification record](deployment/release-readiness.md).
 
 **Important:** Install software from the official links below. Do not run unfamiliar model files downloaded from untrusted sources: Python serialized models may execute code when loaded. Use the original frozen repository and its recorded fingerprints.
 
@@ -328,11 +328,11 @@ docker build -t steel-fatigue-revised .
 docker run --rm -p 127.0.0.1:8501:8501 steel-fatigue-revised
 ```
 
-Open http://127.0.0.1:8501 and check the three reference predictions below. On a container host, select this private repository, branch `project-revision`, root `Dockerfile`, and health path `/_stcore/health`. Grant that host access to the private repository. The host must support the exact image and pinned dependencies. Container build/run and hosted deployment are still unverified: Docker's daemon was unavailable during preparation. Local verification is recorded in [deployment/release-readiness.md](deployment/release-readiness.md).
+Open http://127.0.0.1:8501 and check the three reference predictions below. On a container host, select this private repository, branch `project-revision`, root `Dockerfile`, and health path `/_stcore/health`. Grant that host access to the private repository. The host must support the exact image and pinned dependencies. The Linux AMD64 container build, runtime smoke test, revised UI checks and live browser check passed on 2026-12-22. Hosted deployment remains unverified. Detailed results and hosting guidance are recorded in [deployment/release-readiness.md](deployment/release-readiness.md).
 
 ### Alternative interactive container
 
-If you cannot install the exact Python patch locally, a container can provide a controlled runtime. These commands are an optional **candidate deployment path**, not a claim of verified Docker execution for this release. The native Linux environment was tested separately.
+If you cannot install the exact Python patch locally, a container can provide a controlled runtime. These interactive commands are an alternative to the tested Dockerfile above; this interactive procedure was not separately rerun. The native Linux environment was tested separately.
 
 1. Install Docker using the [official installation guide](https://docs.docker.com/get-docker/) and start Docker.
 2. Complete the Git clone and LFS download in Section 2.
@@ -372,7 +372,13 @@ Package and image availability depends on platform and architecture; if the tag 
 
 ## 9. Optional online hosting
 
-**Current status: Local Windows and native Linux x86-64 execution verified; a hosted public application has not been established.**
+**Current status: The revised Linux AMD64 Docker application is verified locally; a hosted public application has not been established.**
+
+**Recommended: Render Docker Web Service.** It supports [Docker builds](https://render.com/docs/docker) and [private GitHub integration](https://render.com/docs/git-provider), so the tested image can retain Python 3.12.10. Choose `project-revision`, repository root, root `Dockerfile`, its default command and HTTP health path `/_stcore/health`. Leave `PORT` to Render; the container was verified with `PORT=10000`. No retraining, database or persistent disk is required.
+
+Start with [Render Free](https://render.com/docs/free) for a low-traffic minor-project demo: 512 MB RAM, 0.1 CPU, 750 shared free instance hours per month, and sleep after 15 idle minutes. The single-session local checks fit in 512 MiB; concurrency and hosted CPU latency are unverified. For a scheduled presentation without idle sleep, the [US$7/month 0.5c-512mb plan](https://render.com/pricing) provides 0.5 CPU and 512 MB on a free Hobby workspace. Extra usage can incur charges. A private source repository does not make the deployed web URL private.
+
+### Alternative: Streamlit Community Cloud
 
 Streamlit Community Cloud is an option only if its environment can satisfy this project's runtime constraints exactly. Review the [official deployment guide](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy), [dependency configuration](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/app-dependencies), and [file organization](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/file-organization).
 

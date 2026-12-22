@@ -24,6 +24,29 @@ Verified on 2026-12-22 in the local macOS environment using `.venv_app`, Python 
 
 Entrypoint: `app_revised.py`. Requirements: root `requirements.txt`. Container: root `Dockerfile`, Python 3.12.10, non-root user, build-time frozen smoke test, `PORT` support and `/_stcore/health` health check. See [the deployment guide](../DEPLOYMENT.md#8-optional-container-deployment).
 
-Docker build and container runtime are unverified because the local Docker daemon is unavailable. No hosted service or public application URL has been created. Container image/package availability and provider-specific access, resource and port settings must be verified on the selected host. Streamlit Community Cloud must supply the exact Python patch required by the predictor; selecting only Python 3.12 does not establish that condition.
+The Linux AMD64 container was built and verified on 2026-12-22 using Docker Desktop on the ARM Mac. Exact Python 3.12.10 and every existing package pin installed successfully. Both the build-time smoke test and the runtime smoke test as UID 10001 passed. The container remained healthy with `PORT=10000` and a 512 MiB memory limit with no swap.
+
+Container AppTest reproduced all three reference predictions, checked the explanation reconstructions and download controls, rejected invalid and empty inputs, and retained warnings and explanation withholding for an out-of-range input. Its cgroup memory peak was 278,343,680 bytes (about 265 MiB). A live Chrome session confirmed the 519.75 MPa reference prediction, within-reference status, local explanation, frozen performance tab and input guide. The live server's recorded cgroup peak was 290,918,400 bytes (about 277 MiB). These are single-session checks under AMD64 emulation, not concurrency or Render CPU performance guarantees.
+
+Image identity and detailed checks are recorded in [container-verification.json](container-verification.json). The reproducible revised-interface check is [verify_revised_ui.py](verify_revised_ui.py), run inside the Linux container with Python 3.12.10 after the original smoke test. No hosted service or public application URL has been created. Streamlit Community Cloud must supply the exact Python patch required by the predictor; selecting only Python 3.12 does not establish that condition.
+
+To rerun the UI check against the verified image from the repository root, bind-mount the checker (it was added after the recorded image was built):
+
+```bash
+docker run --rm --platform linux/amd64 --memory=512m --memory-swap=512m --network none \
+  --mount "type=bind,src=$(pwd)/deployment/verify_revised_ui.py,dst=/app/deployment/verify_revised_ui.py,readonly" \
+  steel-fatigue-revised:verified python -B deployment/verify_revised_ui.py
+```
+
+## Hosting recommendation (checked 2026-12-22)
+
+Use a **Render Docker Web Service** connected to the private GitHub repository, release branch `project-revision`, root `Dockerfile`, existing Docker command, and HTTP health path `/_stcore/health`. Docker preserves the exact Python patch. Render supports [Docker builds](https://render.com/docs/docker), [connected private repositories](https://render.com/docs/git-provider), and [WebSockets](https://render.com/docs/websocket). Connect GitHub with access to this repository and leave the root directory at the repository root. Use manual deployment initially; no disk, database or model retraining is needed.
+
+- **Free demo:** 512 MB RAM and 0.1 CPU; idle services sleep after 15 minutes and normally take about a minute to wake. Workspaces share 750 free instance hours monthly. The local memory checks support trying this tier, but CPU throttling, concurrency and provider startup still require hosted verification. See [compute plans](https://render.com/docs/compute-plans) and [free limits](https://render.com/docs/free).
+- **Low-cost presentation/demo without idle sleep:** the `0.5c-512mb` plan (formerly Starter) is currently US$7/month for 0.5 CPU and 512 MB, with no Hobby workspace subscription. Bandwidth/build usage beyond included allowances can add charges. See [pricing](https://render.com/pricing) and [hosting guidance](https://render.com/hosting/web-apps).
+
+The repository remains private on either tier; a web service URL is public unless separate app access controls are added. The deployed smoke test validates all required runtime files without needing the two unrelated LFS research CSVs, which are excluded from the Docker build context and remain preserved in GitHub LFS.
+
+Hugging Face Docker Spaces also allow a pinned Python base image, but current [Spaces documentation](https://huggingface.co/docs/hub/spaces-overview) requires a paid account plan to create Docker compute Spaces, even when CPU Basic has no hourly charge. It is not the preferred free route for this project. Community Cloud's Python selection does not document an exact patch guarantee; prefer the tested Docker configuration.
 
 Streamlit emits deprecation notices for `use_container_width`; these do not prevent the revised interface from passing the local checks with its pinned Streamlit version. The original frozen runtime and scientific artifacts remain unchanged.
