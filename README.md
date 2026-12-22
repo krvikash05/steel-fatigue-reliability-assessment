@@ -1,20 +1,25 @@
-# Steel Fatigue Strength Prediction
+# Prediction and Reliability Assessment of Steel Fatigue Strength Using Machine Learning and Physics-Guided Feature Analysis
 
-<p align="center">
-  <img src="docs/assets/project-banner.png" alt="Steel Fatigue Strength Prediction — machine learning for materials engineering" width="100%">
-</p>
-
-[Research brief (4-page PDF)](docs/Steel_Fatigue_Research_Brief.pdf) · [Run the app](#quick-start) · [Inputs](#dataset-and-inputs) · [Results](#results) · [Research guide](RESEARCH.md) · [Deployment guide](DEPLOYMENT.md)
+[Project scope and report guidance](REPORT_SCOPE.md) · [Original research brief (4-page PDF)](docs/Steel_Fatigue_Research_Brief.pdf) · [Run the app](#quick-start) · [Inputs](#dataset-and-inputs) · [Results](#results) · [Research guide](RESEARCH.md) · [Deployment guide](DEPLOYMENT.md)
 
 ## Overview
 
-This B.Tech minor project estimates **rotating-bending fatigue strength of steel at 10⁷ cycles**, in MPa, from nine chemical-composition and twelve heat-treatment inputs. It compares six regressors, tests whether derived metallurgical descriptors improve predictions, and deploys the selected model in Streamlit.
+This B.Tech minor project estimates **rotating-bending fatigue strength of steel at 10⁷ cycles**, in MPa, from nine chemical-composition and twelve heat-treatment inputs. It compares six regressors, tests whether derived metallurgical descriptors improve predictions, assesses prediction reliability across composition groups and heat-treatment regimes, and provides a Streamlit interface for the selected model. Reliability assessment here means empirical validation and applicability diagnostics, not a certified design allowable or calibrated individual reliability probability.
 
 | Experimental observations | Recorded inputs | Regressors compared | Frozen predictor |
 | :---: | :---: | :---: | :---: |
 | **437** | **21** | **6** | **RBF-SVR (FC014)** |
 
 > The 87-row revised internal holdout had **25.75 MPa MAE**, **41.27 MPa RMSE** and **0.9505 R²**. The 12 carburized holdout observations had **85.16 MPa MAE**. See [Results](#results) for the split provenance and subgroup sizes.
+
+### Objectives and contribution
+
+- Preserve and audit all 437 experimental observations in the selected 21-input dataset, retaining the source numerical values and documented working unit conventions.
+- Compare six regression algorithms and test four metallurgically motivated descriptors through grouped development validation and feature ablation.
+- Select a model using pooled error, group-balanced error, treatment-regime performance and model complexity; assess the frozen predictor on the revised internal holdout.
+- Investigate model behaviour and applicability, including minority treatment regimes, and implement a transparent forward-prediction interface.
+
+The project is a comparative materials-informatics study. It does not claim priority for machine learning, interpretability, grouped validation or a steel-fatigue prediction application, nor superiority to published models evaluated under other protocols. See [report scope and literature context](REPORT_SCOPE.md).
 
 ### From experimental data to a prediction
 
@@ -24,29 +29,27 @@ This B.Tech minor project estimates **rotating-bending fatigue strength of steel
 
 ## Quick start
 
-If you received the documentation ZIP, first clone the project as shown below. Then copy the contents of `ADD_TO_PROJECT/` into the cloned project root so the root `requirements.txt` sits beside `app.py`.
+Use a complete clone of the authorized revised repository, including the original model/runtime artifacts and the new `app_revised.py`. The [upstream repository](https://github.com/Zain1024/steel-fatigue-strength-prediction) supplies the original research snapshot, not the new interface by itself. For the original snapshot, use `app.py`; for the revised working copy, launch `app_revised.py` as shown below.
 
 **New to Python or Git?** Follow the [complete beginner deployment guide](DEPLOYMENT.md), including installation, verification, launching and troubleshooting.
 
-For an existing Windows PowerShell setup with Git, Git LFS and **Python 3.12.10** installed:
+From the root of the revised working copy, in Windows PowerShell with Git, Git LFS and **Python 3.12.10** installed:
 
 ```powershell
 git lfs install
-git clone https://github.com/Zain1024/steel-fatigue-strength-prediction.git
-cd steel-fatigue-strength-prediction
 git lfs pull
 git lfs fsck
 py -3.12 --version
 ```
 
-Confirm the version output is exactly Python 3.12.10 before continuing.
+Confirm that `app_revised.py` exists and the version output is exactly Python 3.12.10 before continuing.
 
 ```powershell
 py -3.12 -m venv .venv_app
 .\.venv_app\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv_app\Scripts\python.exe -m pip check
 .\.venv_app\Scripts\python.exe -B deployment\smoke_test.py
-.\.venv_app\Scripts\python.exe -m streamlit run app.py --server.address 127.0.0.1
+.\.venv_app\Scripts\python.exe -m streamlit run app_revised.py --server.address 127.0.0.1
 ```
 
 Open the local URL printed in the terminal (normally `http://127.0.0.1:8501`). No API key, GPU or model retraining is required. Stop the server with Ctrl+C.
@@ -61,16 +64,16 @@ python3.12 -m venv .venv_app
 ./.venv_app/bin/python -m pip install -r requirements.txt
 ./.venv_app/bin/python -m pip check
 ./.venv_app/bin/python -B deployment/smoke_test.py
-./.venv_app/bin/python -m streamlit run app.py --server.address 127.0.0.1
+./.venv_app/bin/python -m streamlit run app_revised.py --server.address 127.0.0.1
 ```
 
-Native Linux x86-64 and Windows have been verified. macOS is a documented but unverified path. See the [full guide](DEPLOYMENT.md) for prerequisites and details.
+The original app was verified on native Linux x86-64 and Windows. macOS and the revised interface still need runtime verification. See the [full guide](DEPLOYMENT.md) for prerequisites and details.
 
 </details>
 
 ## Dataset and inputs
 
-The original dataset contains 437 experimental observations of steel rotating-bending fatigue strength, associated with NIMS MatNavi. Values of the recorded target range from **225 to 1,190 MPa**. Dataset categories comprise 371 carbon and low-alloy, 48 carburizing and 18 spring-steel observations; these material categories must not be confused with the treatment regimes used for grouped evaluation.
+The selected NIMS-derived dataset contains 437 experimental observations of steel rotating-bending fatigue strength, associated with NIMS MatNavi. Values of the recorded target range from **225 to 1,190 MPa**. Dataset categories comprise 371 carbon and low-alloy, 48 carburizing and 18 spring-steel observations; these material categories must not be confused with the treatment regimes used for grouped evaluation.
 
 | Data property | Value |
 | --- | --- |
@@ -99,7 +102,7 @@ The original dataset contains 437 experimental observations of steel rotating-be
 | — | `Tt` — Tempering duration (min) |
 | — | `TCr` — Tempering cooling rate (°C/min) |
 
-All 21 values are required. Temperatures are recorded in °C. The wt.%, minute and °C/min labels follow the project’s working conventions because published unit descriptions vary, including weight versus atomic percent. The app uses the recorded numerical values directly.
+All 21 values are required. This selected dataset contains all 437 rows but not all variables available in earlier NIMS-derived compilations; rolling/reduction ratio and inclusion descriptors are outside scope. Temperatures are recorded in °C. The wt.%, minute and °C/min labels follow the project’s working conventions because published unit descriptions vary, including weight versus atomic percent. The app uses the recorded numerical values directly.
 
 Zero duration indicates the corresponding treatment was inactive under the dataset convention. Other recorded treatment values may retain nonzero values. The phrase “None of four” refers to the four duration-based treatments, not the absence of all thermal processing.
 
@@ -132,7 +135,7 @@ Repeated compositions can appear under different heat treatments. Random row-wis
 
 ![The ablation tested all 16 subsets of CET, HJP, martensite start and total recorded alloying content. Under nested subset-specific hyperparameter tuning, fixed-subset development OOF MAE was 23.7678 MPa for SVR plus HJP and 23.7897 MPa for the 21-input SVR.](docs/assets/feature-ablation.png)
 
-Notebook 07 tested all 16 subsets of the four descriptors with the six regressors on the grouped development folds. Under nested subset-specific hyperparameter tuning, the lowest fixed-subset MAE came from SVR with the Hollomon–Jaffe tempering parameter. Its pooled development MAE was only **0.0219 MPa** lower than that of the original-input SVR. Final selection also considered group-balanced error, treatment-regime error and variation between folds, and selected **FC014 with the 21 recorded inputs**. The [ablation protocol and export verification](RESEARCH.md#notebook-07-ablation-and-verified-export) document the two tuning protocols and the rerun.
+Notebook 07 tested all 16 subsets of the four descriptors with the six regressors on the grouped development folds. Under nested subset-specific hyperparameter tuning, the lowest fixed-subset MAE came from SVR with the Hollomon–Jaffe tempering parameter. Its pooled development MAE was only **0.0219 MPa** lower than that of the original-input SVR. This difference is descriptively small (about 0.09% of the original-input MAE), not a demonstrated statistically significant improvement. Final selection also considered group-balanced error, treatment-regime error and variation between folds, and selected **FC014 with the 21 recorded inputs**. The descriptors are deterministic functions of existing inputs, not new experimental measurements. The final predictor is ordinary RBF-SVR, not a physics-constrained model. The [ablation protocol and export verification](RESEARCH.md#notebook-07-ablation-and-verified-export) document the two tuning protocols and the rerun.
 
 [Feature engineering and equations](documentation/feature_engineering.md) · [Ablation analysis](documentation/ablation_analysis.md)
 
@@ -196,7 +199,7 @@ Counts are calculated from saved predictions using absolute error divided by the
 
 Multiplying each subgroup’s row count by its rounded MAE gives its approximate total absolute error. The 12 moved rows account for 12 × 85.16 MPa, compared with 75 × 16.24 MPa for the retained rows.
 
-> **Evaluation provenance:** The final development set comprises 350 observations across 124 composition groups. The revised holdout contains 87 observations across 31 separate exact-composition groups, including 12 observations from three groups previously exposed during exploratory data analysis. It is an internal holdout, not independent external validation. The retained 75 observations were excluded from original training EDA, but the overall dataset audit had already summarized the dataset. The two subsets are reported separately. The split does not establish separation of near-identical alloys or experimental batches.
+> **Evaluation provenance:** The final development set comprises 350 observations across 124 composition groups. The revised holdout contains 87 observations across 31 separate exact-composition groups, including 12 observations from three groups previously exposed during exploratory data analysis. It is an internal holdout, not independent external validation. The retained 75 observations were excluded from original training EDA, but the overall dataset audit had already summarized the dataset. The two subsets are reported separately. The split does not establish separation of near-identical alloys, named grades or experimental batches. Development OOF estimates informed model selection and should not be treated as independent final-model test scores.
 
 [View frozen metrics](results/final_model_selection/holdout_primary_performance.csv) · [Row-level predictions](results/final_model_selection/holdout_holdout_predictions.csv) · [Full evaluation methodology](results/final_model_selection/final_model_selection_methodology_summary.md)
 
@@ -210,7 +213,7 @@ Multiplying each subgroup’s row count by its rounded MAE gives its approximate
 | C + D + T (carburization + diffusion + tempering) | 36 | 12 / 3 | 85.16 | 98.93 |
 | None of four duration-based treatments | 9 | 2 / 2 | 13.32 | 14.23 |
 
-Minority-regime sample sizes limit inference. The C + D + T holdout is the previously EDA-exposed subset, so the difference in error between the retained and revised holdouts cannot be attributed solely to prior EDA exposure.
+The maximum absolute error in the 87-row revised holdout is **231.78 MPa** (from the saved official performance CSV); the overall R² therefore does not guarantee small individual errors. Minority-regime sample sizes limit inference. The C + D + T holdout is the previously EDA-exposed subset, so the difference in error between the retained and revised holdouts cannot be attributed solely to prior EDA exposure.
 
 ### Applicability and uncertainty
 
@@ -253,13 +256,13 @@ Local explanations are available for accepted inputs within the reference domain
 
 ## Application
 
-The Streamlit interface runs the **existing fitted model**; it does not train a replacement or reevaluate the official holdout.
+The revised Streamlit interface (`app_revised.py`) runs the **existing fitted model**; it does not train a replacement or reevaluate the official holdout. The original fingerprinted `app.py` remains unchanged. The revised interface changes presentation only and requires post-revision runtime verification. Screenshots below are archival views from the original interface, not evidence of a new deployment.
 
 <p align="center">
   <img src="docs/assets/application-preview.png" alt="Actual Streamlit application screenshot showing the frozen model performance tab" width="96%">
 </p>
 
-*Actual application screenshot: the Model performance tab displays the frozen results.*
+*Original application screenshot: the Model performance tab displays the frozen results. The revised interface uses the same evaluation evidence with an updated title and clarified limitations.*
 
 | Capability | What the user receives |
 | --- | --- |
@@ -356,7 +359,9 @@ The model can return a number with warnings for an out-of-domain input; this is 
 | [documentation/](documentation/) | Methodology and data dictionary |
 | [src/](src/) | Standalone prediction implementation |
 | [deployment/](deployment/) | Frozen runtime requirements and smoke test |
-| [app.py](app.py) | Streamlit user interface |
+| [app.py](app.py) | Original fingerprinted Streamlit interface (preserved) |
+| [app_revised.py](app_revised.py) | Revised Streamlit interface for this project |
+| [REPORT_SCOPE.md](REPORT_SCOPE.md) | Report objectives, claim boundaries, literature context and revision record |
 
 <details>
 <summary><strong>Eleven-notebook research roadmap</strong></summary>
@@ -386,7 +391,7 @@ The model can return a number with warnings for an out-of-domain input; this is 
 | Final deployment readiness checklist | 15/15 PASS |
 | Frozen project integrity after application development | 2,568/2,568 PASS |
 
-These are software verification and reproducibility checks, not additional independent test performance. The original frozen snapshot is commit `c5d0f105871224cf63d5ad99cf0b0922084e7aab`. The application runtime and final model can be checked without training using `deployment/smoke_test.py`.
+These are recorded checks from the original research snapshot, not additional independent test performance or evidence of post-revision runtime verification. The original frozen snapshot is commit `c5d0f105871224cf63d5ad99cf0b0922084e7aab`. The application runtime and final model can be checked without training using `deployment/smoke_test.py`.
 
 The repository includes archived split history, checkpoints, data, saved outputs, and publication figures. Research notebook re-execution is not required to deploy the app. For new experiments, use an independent copy and retain the original frozen artifacts.
 
@@ -404,19 +409,21 @@ The repository includes archived split history, checkpoints, data, saved outputs
 
 ### Future research
 
-Priority extensions would be independent experimental validation, better minority-regime coverage, verified original units, additional material variables, sensitivity to near-identical composition grouping, and calibrated uncertainty. These are prospective improvements, not completed capabilities.
+Priority extensions would be independent experimental validation, better minority-regime coverage, verified original units, additional material variables, sensitivity to near-identical composition grouping, calibrated uncertainty, and a separately validated inverse-design procedure. These are prospective improvements, not completed capabilities.
 
 ## Data, references and reuse
 
 The experimental data originate from NIMS MatNavi and are associated with the publicly available [Fatigue-Dataset repository](https://github.com/qq-shu/Fatigue-Dataset). Key research sources:
 
 1. Agrawal et al. (2014). *Exploration of data science techniques to predict fatigue strength of steel from composition and processing parameters.* [DOI: 10.1186/2193-9772-3-8](https://doi.org/10.1186/2193-9772-3-8).
-2. He, Ouyang and Qian (2021). *Learning interpretable descriptors for the fatigue strength of steels.* [DOI: 10.1063/5.0045561](https://doi.org/10.1063/5.0045561). Associated [SISSO research repository](https://github.com/qq-shu/project_sisso).
+2. Agrawal and Choudhary (2018). *An online tool for predicting fatigue strength of steel alloys based on ensemble data mining.* [DOI: 10.1016/j.ijfatigue.2018.04.017](https://doi.org/10.1016/j.ijfatigue.2018.04.017).
+3. He, Ouyang and Qian (2021). *Learning interpretable descriptors for the fatigue strength of steels.* [DOI: 10.1063/5.0045561](https://doi.org/10.1063/5.0045561). Associated [SISSO research repository](https://github.com/qq-shu/project_sisso).
+4. Kookalani et al. (2026). *From explainable predictions to reliability-aware design: interpretable machine learning for the fatigue strength of steels.* [DOI: 10.1016/j.ijfatigue.2026.110101](https://doi.org/10.1016/j.ijfatigue.2026.110101).
 
-When referencing this project, cite the [repository](https://github.com/Zain1024/steel-fatigue-strength-prediction) and the exact commit used, alongside the original research and dataset sources.
+When referencing this project, cite the [original repository](https://github.com/Zain1024/steel-fatigue-strength-prediction), its frozen research commit `c5d0f105871224cf63d5ad99cf0b0922084e7aab`, and the exact revised commit used, alongside the original research and dataset sources. The code and research history are retained; publication of a revised repository requires authorization and review of third-party redistribution terms.
 
 See [third-party attribution and reuse notices](THIRD_PARTY_NOTICES.md) for provenance and rights considerations. Public accessibility does not itself grant unrestricted redistribution rights. No new software license is asserted by this README.
 
 ---
 
-<p align="center"><strong>Steel Fatigue Strength Prediction</strong> · Production and Industrial Engineering · Research prototype v1.0.0</p>
+<p align="center"><strong>Steel fatigue prediction and reliability assessment</strong> · Production and Industrial Engineering · Frozen FC014 model · Revised interface v1.1.0</p>

@@ -1,4 +1,4 @@
-# Deployment guide | Steel Fatigue Strength Prediction
+# Deployment guide | Prediction and Reliability Assessment of Steel Fatigue Strength Using Machine Learning and Physics-Guided Feature Analysis
 
 [← Project README](README.md) · [Technical research guide](RESEARCH.md) · [Original frozen runtime documentation](deployment/README.md)
 
@@ -28,7 +28,7 @@ This guide is written for a first-time user. You will download the project, crea
 | Storage | Several GB of free storage recommended for the repository, Python environment and download caches. |
 | Internet | Needed for downloads and installation; local inference subsequently runs on your computer. |
 
-The original application and smoke test passed on Windows with Python 3.12.10 and Streamlit 1.68.0. During preparation of this guide, a fresh Linux x86-64 environment using the same Python patch and requirements also passed dependency compatibility checks, the independent smoke test, and automated Streamlit startup and reference-prediction checks (519.75 MPa). macOS, Docker and Community Cloud deployment have not been independently verified.
+The original application and smoke test passed on Windows with Python 3.12.10 and Streamlit 1.68.0. During preparation of this guide, a fresh Linux x86-64 environment using the same Python patch and requirements also passed dependency compatibility checks, the independent smoke test, and automated Streamlit startup and reference-prediction checks (519.75 MPa). macOS, Docker and Community Cloud deployment have not been independently verified. The revised entrypoint `app_revised.py` is a presentation-only derivative; the recorded checks apply to the original snapshot, and a fresh runtime smoke test and revised UI verification are required before release.
 
 **Important:** Install software from the official links below. Do not run unfamiliar model files downloaded from untrusted sources: Python serialized models may execute code when loaded. Use the original frozen repository and its recorded fingerprints.
 
@@ -93,8 +93,8 @@ cd "$HOME"
 Run the following commands on either platform:
 
 ```bash
-git clone https://github.com/Zain1024/steel-fatigue-strength-prediction.git
-cd steel-fatigue-strength-prediction
+git clone https://github.com/Zain1024/steel-fatigue-strength-prediction.git steel-fatigue-reliability-assessment
+cd steel-fatigue-reliability-assessment
 git lfs pull
 git lfs ls-files
 git lfs fsck
@@ -111,7 +111,7 @@ A successful integrity check displays `Git LFS fsck OK`. The two files total app
 
 Avoid downloading only the ZIP from GitHub for a full research archive, because Git LFS objects may not be included in the ZIP.
 
-If you are following this guide from the documentation ZIP, copy the contents of `ADD_TO_PROJECT/` into the cloned project folder now. The root `requirements.txt` should sit beside `app.py` before you create the environment.
+The upstream clone alone contains the original interface. Apply the authorized revision or use the complete revised repository before launching `app_revised.py`. The root `requirements.txt` should sit beside both entrypoints. If you only have the original snapshot, its entrypoint remains `app.py`.
 
 ### Check that you are in the right folder
 
@@ -127,7 +127,7 @@ Get-ChildItem -Name
 ls
 ```
 
-You should see `app.py`, `data`, `models`, `src`, `deployment`, `notebooks`, `results`, `documentation`, and the root documentation files. Run the rest of the commands from this root directory, not from inside `deployment/`.
+You should see `app.py`, `app_revised.py` (in the revised repository), `data`, `models`, `src`, `deployment`, `notebooks`, `results`, `documentation`, and the root documentation files. Run the rest of the commands from this root directory, not from inside `deployment/`.
 
 ## 3. Create the Python environment
 
@@ -203,13 +203,13 @@ Use the same terminal and project root.
 **Windows**
 
 ```powershell
-.\.venv_app\Scripts\python.exe -m streamlit run app.py --server.address 127.0.0.1
+.\.venv_app\Scripts\python.exe -m streamlit run app_revised.py --server.address 127.0.0.1
 ```
 
 **macOS/Linux**
 
 ```bash
-./.venv_app/bin/python -m streamlit run app.py --server.address 127.0.0.1
+./.venv_app/bin/python -m streamlit run app_revised.py --server.address 127.0.0.1
 ```
 
 If Streamlit asks for an optional email address during first launch, you can leave it blank and press Enter.
@@ -222,7 +222,7 @@ http://127.0.0.1:8501
 
 The address 127.0.0.1 (localhost) means your own computer. The port identifies the local application. This command does not publish the application on the internet.
 
-The sidebar should report **Verified frozen model loaded**. The Model performance tab should show the frozen holdout results, as in this actual application screenshot:
+The sidebar should report **Verified frozen model loaded**. The Model performance tab should show the frozen holdout results, as illustrated by this archival screenshot of the original interface (the revised interface uses the new project title):
 
 ![Actual Streamlit model performance tab](docs/assets/application-preview.png)
 
@@ -349,7 +349,7 @@ python -B deployment/smoke_test.py
 5. Only if the smoke test passes, launch the app **inside the container**:
 
 ```bash
-python -B -m streamlit run app.py --server.address 0.0.0.0 --server.port 8501
+python -B -m streamlit run app_revised.py --server.address 0.0.0.0 --server.port 8501
 ```
 
 6. Visit http://127.0.0.1:8501 in your normal browser. The host port is bound to loopback by the Docker command; the in-container address allows the forwarded connection.
@@ -364,9 +364,9 @@ Package and image availability depends on platform and architecture; if the tag 
 Streamlit Community Cloud is an option only if its environment can satisfy this project's runtime constraints exactly. Review the [official deployment guide](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy), [dependency configuration](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/app-dependencies), and [file organization](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/file-organization).
 
 1. Make sure the repository's data and research material may be used with the intended hosting provider, and check account storage/resource limits.
-2. Ensure the root `requirements.txt` and `app.py` are committed, with all verified model and runtime artifacts present.
+2. Ensure the root `requirements.txt`, original `app.py` and revised `app_revised.py` are committed, with all verified model and runtime artifacts present. Do not publish research data, reference PDFs or model artifacts unless redistribution and hosting permission are established.
 3. Visit [Streamlit Community Cloud](https://share.streamlit.io/) and sign in with a GitHub account that can access the repository.
-4. Select the option to create an app from GitHub. Enter repository `Zain1024/steel-fatigue-strength-prediction`, branch `main`, and entrypoint `app.py` (or your authorized fork).
+4. Select the option to create an app from GitHub. Select the authorized revised repository and its actual release branch; set entrypoint to `app_revised.py`. The original upstream repository uses `app.py`.
 5. Open advanced settings and inspect the Python version options. **The predictor requires exactly 3.12.10.** A generic 3.12 choice might provision a different patch version and fail startup. If the provider cannot guarantee 3.12.10, use a controlled container-based host instead; do not remove the version guard.
 6. Start deployment only if all requirements can be met. Read the build and server logs; ensure the frozen model is verified and the reference prediction matches Section 6.
 7. Before sharing any public URL, test an invalid input, a domain-flagged input, reference predictions, explanations and downloads. Review the host's operating limits, access settings and privacy policy; do not send confidential material data to a public service.
@@ -385,7 +385,7 @@ For a controlled container-based host, provision a trusted environment with Pyth
 | PowerShell activation is blocked | Use the explicit `.venv_app\Scripts\python.exe` commands above; no policy change is needed. |
 | Package version mismatch | Reinstall the declared dependencies in a fresh Python 3.12.10 virtual environment. |
 | Missing files or fingerprint mismatch | Restore the authentic files from a clean clone; preserve line endings and content. Do not recompute recorded hashes or substitute a model. |
-| Wrong directory | Navigate to the directory containing `app.py` before running commands. |
+| Wrong directory | Navigate to the project root containing the entrypoints and frozen data/model paths before running commands. |
 | Port 8501 in use | Add `--server.port 8502` to the local launch command and open http://127.0.0.1:8502. |
 | Browser does not open | Copy the local URL from the terminal manually. Keep the terminal/server running. |
 | Predictions have warnings | Review the input guide and applicability status. Warnings are not software failures; they must be considered when interpreting outputs. |
@@ -395,13 +395,15 @@ For a controlled container-based host, provision a trusted environment with Pyth
 
 The original frozen research and deployment snapshot is recorded by commit `c5d0f105871224cf63d5ad99cf0b0922084e7aab`. The model and readiness configuration were fingerprinted before documentation was added.
 
-Expected SHA-256 for selected original files:
+Expected SHA-256 for selected original files (do not alter these values to accommodate a revised interface):
 
 | File | SHA-256 |
 | --- | --- |
 | `models/final_svr_pipeline.joblib` | `bdc3b76badaaebc2dc2eec0993278ef257bdc1b090b2e5f1efa9e20cce62ab4f` |
 | `data/deployment_final_config.json` | `798da1e04e6ac7d0a35549798adfc8a8673bf5f3c71f02ff9fe27bfc425831f4` |
 | `app.py` | `784bb350fe7d13487d62e6edad0cedc2e898a880771dbb59d1630f1adae57e33` |
+
+The revised interface is deliberately separate because replacing the original `app.py` would invalidate its recorded fingerprint. No inference or data changes were made. Run the original smoke test, then launch `app_revised.py` and test the reference cases, input rejection, applicability warnings, explanations and downloads before committing a deployment-ready release. Record the actual revision commit and runtime test results.
 
 On Windows, use `Get-FileHash -Algorithm SHA256 models/final_svr_pipeline.joblib` to compare a hash. On Linux use `sha256sum models/final_svr_pipeline.joblib`, or on macOS `shasum -a 256 models/final_svr_pipeline.joblib`.
 

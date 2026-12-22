@@ -1,8 +1,10 @@
-# Steel fatigue modelling and evaluation
+# Prediction and Reliability Assessment of Steel Fatigue Strength Using Machine Learning and Physics-Guided Feature Analysis
 
-[Project overview](README.md) · [Beginner deployment guide](DEPLOYMENT.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+## Technical research guide
 
-The minor project delivers a frozen predictor for rotating-bending fatigue strength, with grouped internal evaluation and a local Streamlit app. The earlier training roadmap defined the input scope, split and candidate models. The later ablation rerun verified the descriptor experiments. Final selection, holdout evaluation, explainability and deployment evidence come from the frozen project documentation.
+[Project overview](README.md) · [Report scope and literature context](REPORT_SCOPE.md) · [Beginner deployment guide](DEPLOYMENT.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+
+The minor project delivers a frozen predictor for rotating-bending fatigue strength, with grouped internal evaluation, physics-guided descriptor analysis, empirical reliability diagnostics and a local Streamlit app. It does not implement a physical fatigue law, inverse material optimization or calibrated reliability probabilities. The earlier training roadmap defined the input scope, split and candidate models. The later ablation rerun verified the descriptor experiments. Final selection, holdout evaluation, explainability and deployment evidence come from the frozen project documentation.
 
 [Data and split](#2-data-and-split-audit) · [Ablation](#notebook-07-ablation-and-verified-export) · [Final selection](#4-comparative-modelling-and-final-selection) · [Holdout](#6-official-evaluation) · [Explainability](#8-explainability)
 
@@ -12,7 +14,7 @@ Given a vector of 21 recorded inputs, estimate the measured rotating-bending fat
 
 The nine composition variables and twelve processing variables are documented in [the data dictionary](documentation/data_dictionary.md). The project uses recorded numerical units rather than attempting uncertain conversions. The interpretation of chemical composition as wt.%, duration as minutes and cooling rate as °C/min must be understood as working conventions. The associated research documents temperature in °C. Some other published descriptions differ.
 
-The project does not add measurements of microstructure, inclusion content, reduction ratio or other unrecorded properties. Exact-composition groups are not necessarily known steel grades or experimental batches.
+The full 437-row selected dataset is retained, but its 21 inputs exclude rolling/reduction ratio and inclusion parameters from earlier NIMS-derived compilations. The project does not add measurements of microstructure, inclusion content, reduction ratio or other unrecorded properties. Exact-composition groups are not necessarily known steel grades or experimental batches.
 
 ## 2. Data and split audit
 
@@ -58,7 +60,7 @@ The corrected Cell 10 rerun checked and exported **57/57 artifacts**, including 
 
 ![Under nested subset-specific hyperparameter tuning, fixed-subset development OOF MAE was 23.7678 MPa for SVR plus Hollomon–Jaffe versus 23.7897 MPa for the 21-input SVR.](docs/assets/feature-ablation.png)
 
-Under nested subset-specific hyperparameter tuning, the lowest fixed-subset MAE came from **SVR + HJP** (MAE **23.7678 MPa**, R² **0.9628**). The 21-input SVR returned MAE **23.7897 MPa**, RMSE **35.5618 MPa** and R² **0.9632**. The 0.0219 MPa MAE difference is descriptive. Final selection used the criteria in Section 4 and chose the 21-input model. The descriptors are functions of existing inputs. Their value depends on the model, dataset and evaluation protocol.
+Under nested subset-specific hyperparameter tuning, the lowest fixed-subset MAE came from **SVR + HJP** (MAE **23.7678 MPa**, R² **0.9628**). The 21-input SVR returned MAE **23.7897 MPa**, RMSE **35.5618 MPa** and R² **0.9632**. The 0.0219 MPa MAE difference is descriptive and practically small; it does not establish a statistically significant performance gain. The selected FC014 is a conventional RBF-SVR, not a physics-constrained model. Final selection used the criteria in Section 4 and chose the 21-input model. The descriptors are functions of existing inputs. Their value depends on the model, dataset and evaluation protocol.
 
 #### Why the adaptive random forest has a different score
 
@@ -76,7 +78,7 @@ The adaptive procedure ranked subsets using inner-validation MAE, then RMSE, fea
 
 Linear regression, ridge regression, random forest, XGBoost, support vector regression and Gaussian process regression were compared. Baseline and optimization phases used the preserved development partitions. Later reliability and explainability analyses examined selected candidate configurations.
 
-The final selection registry contains 234 preserved candidates and 102 eligible configurations (17 per algorithm). Representatives below are selected by lowest pooled development out-of-fold MAE **for each algorithm**. They do not necessarily have the same feature count, and they are not independent test scores.
+The final selection registry contains 234 preserved candidates and 102 eligible configurations (17 per algorithm). Representatives below are selected by lowest pooled development out-of-fold MAE **for each algorithm**. They do not necessarily have the same feature count, and they are not independent test scores. Because development OOF results informed configuration selection, they are not unbiased estimates of the selected configuration’s generalization error.
 
 | Algorithm | Candidate | Inputs | MAE (MPa) | RMSE (MPa) | R² |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -120,7 +122,7 @@ MAE is the mean absolute residual in MPa. RMSE is the square root of the mean sq
 | Retained original holdout | 75 | 28 | 16.24 | 20.23 | 0.9480 | 16.28 |
 | Previously EDA-exposed | 12 | 3 | 85.16 | 98.93 | 0.0342 | 85.16 |
 
-The C + D + T holdout is the previously training-EDA-exposed subset. It includes 12 rows across three composition groups. Exact-composition separation is the grouping guarantee. Validation on named grades, new heats or a separate experimental dataset remains open. Both the provenance and treatment-regime composition differ between the two scopes, so the substantially different errors cannot be attributed solely to EDA exposure. Tiny subgroup R² values are not strong evidence.
+The C + D + T holdout is the previously training-EDA-exposed subset. It includes 12 rows across three composition groups. Exact-composition separation is the grouping guarantee. Validation on named grades, new heats or a separate experimental dataset remains open. Both the provenance and treatment-regime composition differ between the two scopes, so the substantially different errors cannot be attributed solely to EDA exposure. Tiny subgroup R² values are not strong evidence. The maximum absolute error of the complete revised holdout is 231.78 MPa. Report this alongside aggregate MAE/RMSE/R², and do not infer engineering suitability from aggregate goodness of fit.
 
 Detailed diagnostics: [published summary](results/final_model_selection/final_model_selection_methodology_summary.md), [official metrics](results/final_model_selection/holdout_primary_performance.csv), [row-level frozen predictions](results/final_model_selection/holdout_holdout_predictions.csv), [regime metrics](results/final_model_selection/holdout_regime_performance.csv), [composition-group metrics](results/final_model_selection/holdout_composition_group_performance.csv), [residual figure](results/final_model_selection/final_07_holdout_residuals.png), [bootstrap intervals](results/final_model_selection/holdout_bootstrap_summary.csv).
 
@@ -163,7 +165,7 @@ Evidence: [XAI methodology](results/explainability_analysis/explainability_metho
 
 The original eleven numbered notebooks, checkpoints, versioned configurations, CSV reports, plots and archive record the development workflow. Notebook 10 reports 35,667 cumulative official model fits and 76 cumulative publication figures at its final evaluation stage. These include intermediate research fits and figures, not additional holdout evaluations.
 
-The deployment application uses the frozen model, runtime metadata and strict version verification. The recorded comprehensive validation includes 589/589 tests across input types, feature requirements, numerical boundaries, treatment patterns, applicability boundaries, prediction and explanation behaviour, serialization and state isolation. The 1,400 prediction consistency comparisons cover four evaluations of the 350-row development predictions, including independent RBF reconstruction; they are reproducibility comparisons rather than test accuracy measurements. The project has 2,568 protected artifacts in its final readiness snapshot.
+Both the original and revised deployment interfaces use the frozen model, runtime metadata and strict version verification. The original `app.py` is fingerprinted and remains byte-for-byte unchanged; `app_revised.py` is a separate presentation revision requiring its own runtime check. The originally recorded comprehensive validation includes 589/589 tests across input types, feature requirements, numerical boundaries, treatment patterns, applicability boundaries, prediction and explanation behaviour, serialization and state isolation. The 1,400 prediction consistency comparisons cover four evaluations of the 350-row development predictions, including independent RBF reconstruction; they are reproducibility comparisons rather than test accuracy measurements. The project has 2,568 protected artifacts in its final readiness snapshot.
 
 | Artifact | Role |
 | --- | --- |
@@ -174,7 +176,8 @@ The deployment application uses the frozen model, runtime metadata and strict ve
 | [deployment/smoke_test.py](deployment/smoke_test.py) | Independent deployment smoke test |
 | [results/deployment/](results/deployment/) | Validation and consistency evidence |
 | [src/fatigue_predictor.py](src/fatigue_predictor.py) | Reusable standalone inference module |
-| [app.py](app.py) | Streamlit application |
+| [app.py](app.py) | Original fingerprinted Streamlit application |
+| [app_revised.py](app_revised.py) | Revised presentation, same verified inference module and model |
 
 The original project is preserved at commit `c5d0f105871224cf63d5ad99cf0b0922084e7aab`. The [deployment guide](DEPLOYMENT.md) lists the exact runtime, hashes, beginner setup, troubleshooting and optional hosting paths. It is not necessary to rerun any training notebook to use the application. The runtime requirements are not a complete specification of the many notebook research dependencies; recreating those experiments requires consulting the notebook-specific imports, checkpoints and recorded environment metadata.
 
@@ -186,4 +189,4 @@ For engineering decisions, consult applicable fatigue-test standards and validat
 
 ## Sources and reuse
 
-Use the [third-party notices](THIRD_PARTY_NOTICES.md) for original dataset attribution, research references and redistribution considerations. Cite the exact project commit and the original data-generating research. No new license or rights grant is made in this guide.
+Use the [third-party notices](THIRD_PARTY_NOTICES.md) for original dataset attribution, research references and redistribution considerations. Cite the original research snapshot and exact revised project commit, as well as the original data-generating research. See [project scope and literature context](REPORT_SCOPE.md) for prior related work and appropriate contribution claims. No new license or rights grant is made in this guide.
