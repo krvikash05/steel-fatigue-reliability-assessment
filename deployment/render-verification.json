@@ -1,0 +1,37 @@
+{
+  "verification_date": "2026-12-22",
+  "workspace_id": "tea-dcaevrjrjlhs739opo1g",
+  "service_id": "srv-dckvovifngtc739itof0",
+  "deploy_id": "dep-dckvp02fngtc739itq00",
+  "deployed_commit": "d6b7430d04b4c0d57622f29be3ac6625fb920b13",
+  "url": "https://steel-fatigue-reliability.onrender.com",
+  "dashboard_url": "https://dashboard.render.com/web/srv-dckvovifngtc739itof0",
+  "runtime": "docker",
+  "python": "3.12.10",
+  "region": "singapore",
+  "plan": "free",
+  "auto_deploy": false,
+  "status": "live",
+  "health_path": "/_stcore/health",
+  "https_health_response": "ok",
+  "frozen_build_smoke_test": "PASS",
+  "browser": "Google Chrome",
+  "reference_predictions_mpa": {
+    "TH + T": 519.75,
+    "C + D + T": 1022.07,
+    "None of four": 244.8
+  },
+  "minority_regime_warnings": "PASS",
+  "local_explanations": "PASS",
+  "frozen_performance_page": {
+    "mae_mpa": 25.75,
+    "rmse_mpa": 41.27,
+    "r2": 0.9505
+  },
+  "frozen_research_artifacts_modified": false,
+  "notes": [
+    "Private GitHub source; public app URL.",
+    "Manual deployment; documentation updates do not auto-deploy.",
+    "Free instance sleeps after inactivity; runtime checks performed against the live hosted service."
+  ]
+}

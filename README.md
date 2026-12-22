@@ -29,6 +29,8 @@ The project is a comparative materials-informatics study. It does not claim prio
 
 ## Quick start
 
+**Live revised app:** https://steel-fatigue-reliability.onrender.com — hosted on Render Free; the first visit after inactivity may take about a minute. [Hosted verification](deployment/release-readiness.md#hosted-render-verification-2026-12-22).
+
 Use the private [revised repository](https://github.com/krvikash05/steel-fatigue-reliability-assessment), default branch `project-revision`, including the original model/runtime artifacts and the new `app_revised.py`. Clone with `gh repo clone krvikash05/steel-fatigue-reliability-assessment` after signing in to GitHub CLI. The [upstream repository](https://github.com/Zain1024/steel-fatigue-strength-prediction) supplies the original research snapshot, not the new interface by itself. For the original snapshot, use `app.py`; for the revised working copy, launch `app_revised.py` as shown below.
 
 **New to Python or Git?** Follow the [complete beginner deployment guide](DEPLOYMENT.md), including installation, verification, launching and troubleshooting.

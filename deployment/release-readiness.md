@@ -28,7 +28,7 @@ The Linux AMD64 container was built and verified on 2026-12-22 using Docker Desk
 
 Container AppTest reproduced all three reference predictions, checked the explanation reconstructions and download controls, rejected invalid and empty inputs, and retained warnings and explanation withholding for an out-of-range input. Its cgroup memory peak was 278,343,680 bytes (about 265 MiB). A live Chrome session confirmed the 519.75 MPa reference prediction, within-reference status, local explanation, frozen performance tab and input guide. The live server's recorded cgroup peak was 290,918,400 bytes (about 277 MiB). These are single-session checks under AMD64 emulation, not concurrency or Render CPU performance guarantees.
 
-Image identity and detailed checks are recorded in [container-verification.json](container-verification.json). The reproducible revised-interface check is [verify_revised_ui.py](verify_revised_ui.py), run inside the Linux container with Python 3.12.10 after the original smoke test. No hosted service or public application URL has been created. Streamlit Community Cloud must supply the exact Python patch required by the predictor; selecting only Python 3.12 does not establish that condition.
+Image identity and detailed checks are recorded in [container-verification.json](container-verification.json). The reproducible revised-interface check is [verify_revised_ui.py](verify_revised_ui.py), run inside the Linux container with Python 3.12.10 after the original smoke test. The revised app is now deployed on Render Free in Singapore at https://steel-fatigue-reliability.onrender.com. Hosted verification is recorded below. Streamlit Community Cloud must supply the exact Python patch required by the predictor; selecting only Python 3.12 does not establish that condition.
 
 To rerun the UI check against the verified image from the repository root, bind-mount the checker (it was added after the recorded image was built):
 
@@ -50,3 +50,11 @@ The repository remains private on either tier; a web service URL is public unles
 Hugging Face Docker Spaces also allow a pinned Python base image, but current [Spaces documentation](https://huggingface.co/docs/hub/spaces-overview) requires a paid account plan to create Docker compute Spaces, even when CPU Basic has no hourly charge. It is not the preferred free route for this project. Community Cloud's Python selection does not document an exact patch guarantee; prefer the tested Docker configuration.
 
 Streamlit emits deprecation notices for `use_container_width`; these do not prevent the revised interface from passing the local checks with its pinned Streamlit version. The original frozen runtime and scientific artifacts remain unchanged.
+
+## Hosted Render verification (2026-12-22)
+
+The deployment is live at **https://steel-fatigue-reliability.onrender.com**. It was built from commit `d6b7430d04b4c0d57622f29be3ac6625fb920b13` on `project-revision` using the existing Dockerfile. The frozen smoke test passed during the Render build and HTTPS `/_stcore/health` returned `ok`.
+
+Live Chrome checks reproduced 519.75 MPa (TH + T), 1022.07 MPa (C + D + T) and 244.80 MPa (None of four). The minority-regime warnings, local explanations and frozen performance display were present. No research artifacts were modified. The detailed service/deploy identifiers are in [render-verification.json](render-verification.json).
+
+[Render service dashboard](https://dashboard.render.com/web/srv-dckvovifngtc739itof0). Plan: Free; region: Singapore; health path: `/_stcore/health`; automatic redeployment: off. Later commits require a manual deployment to update the live app. This documentation record is committed after the deployed source revision, without redeploying the app.

@@ -28,7 +28,7 @@ This guide is written for a first-time user. You will download the project, crea
 | Storage | Several GB of free storage recommended for the repository, Python environment and download caches. |
 | Internet | Needed for downloads and installation; local inference subsequently runs on your computer. |
 
-The original application and smoke test passed on Windows with Python 3.12.10 and Streamlit 1.68.0. During preparation of this guide, a fresh Linux x86-64 environment using the same Python patch and requirements also passed dependency compatibility checks, the independent smoke test, and automated Streamlit startup and reference-prediction checks (519.75 MPa). The revised entrypoint `app_revised.py` subsequently passed local macOS checks and Linux AMD64 Docker checks on 2026-12-22, including the original frozen smoke test, all three UI reference predictions, input rejection, applicability warnings and live Chrome verification. The container uses Python 3.12.10 and was tested under a 512 MiB memory limit. Hosted deployment remains unverified. See the [verification record](deployment/release-readiness.md).
+The original application and smoke test passed on Windows with Python 3.12.10 and Streamlit 1.68.0. During preparation of this guide, a fresh Linux x86-64 environment using the same Python patch and requirements also passed dependency compatibility checks, the independent smoke test, and automated Streamlit startup and reference-prediction checks (519.75 MPa). The revised entrypoint `app_revised.py` subsequently passed local macOS checks and Linux AMD64 Docker checks on 2026-12-22, including the original frozen smoke test, all three UI reference predictions, input rejection, applicability warnings and live Chrome verification. The container uses Python 3.12.10 and was tested under a 512 MiB memory limit. Hosted Render deployment was subsequently verified on 2026-12-22; see [the hosted verification record](deployment/release-readiness.md#hosted-render-verification-2026-12-22). See the [verification record](deployment/release-readiness.md).
 
 **Important:** Install software from the official links below. Do not run unfamiliar model files downloaded from untrusted sources: Python serialized models may execute code when loaded. Use the original frozen repository and its recorded fingerprints.
 
@@ -328,7 +328,7 @@ docker build -t steel-fatigue-revised .
 docker run --rm -p 127.0.0.1:8501:8501 steel-fatigue-revised
 ```
 
-Open http://127.0.0.1:8501 and check the three reference predictions below. On a container host, select this private repository, branch `project-revision`, root `Dockerfile`, and health path `/_stcore/health`. Grant that host access to the private repository. The host must support the exact image and pinned dependencies. The Linux AMD64 container build, runtime smoke test, revised UI checks and live browser check passed on 2026-12-22. Hosted deployment remains unverified. Detailed results and hosting guidance are recorded in [deployment/release-readiness.md](deployment/release-readiness.md).
+Open http://127.0.0.1:8501 and check the three reference predictions below. On a container host, select this private repository, branch `project-revision`, root `Dockerfile`, and health path `/_stcore/health`. Grant that host access to the private repository. The host must support the exact image and pinned dependencies. The Linux AMD64 container build, runtime smoke test, revised UI checks and live browser check passed on 2026-12-22. Hosted Render deployment was subsequently verified on 2026-12-22; see [the hosted verification record](deployment/release-readiness.md#hosted-render-verification-2026-12-22). Detailed results and hosting guidance are recorded in [deployment/release-readiness.md](deployment/release-readiness.md).
 
 ### Alternative interactive container
 
@@ -372,7 +372,7 @@ Package and image availability depends on platform and architecture; if the tag 
 
 ## 9. Optional online hosting
 
-**Current status: The revised Linux AMD64 Docker application is verified locally; a hosted public application has not been established.**
+**Current status: The revised Docker application is live at https://steel-fatigue-reliability.onrender.com on Render Free (Singapore). All three reference predictions and the frozen performance page were verified in Chrome. See [the hosted verification record](deployment/release-readiness.md#hosted-render-verification-2026-12-22).**
 
 **Recommended: Render Docker Web Service.** It supports [Docker builds](https://render.com/docs/docker) and [private GitHub integration](https://render.com/docs/git-provider), so the tested image can retain Python 3.12.10. Choose `project-revision`, repository root, root `Dockerfile`, its default command and HTTP health path `/_stcore/health`. Leave `PORT` to Render; the container was verified with `PORT=10000`. No retraining, database or persistent disk is required.
 
